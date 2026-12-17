@@ -10,13 +10,10 @@ const sobj = new Server()
 const { register } = require('../controller/register')
 const { profilePictureUpload } = require("../services/profilePictureUpload");
 const { FEATURE_PERMISSIONS, FEATURE_KEYS } = require("../services/featurePermissions");
-const { normalizeWalletAddress, verifyWalletChallenge } = require("../services/walletAuthentication");
 
 router.use(flash());
 
 router.use(requireAuth);
-
-const WALLET_CHALLENGE_TTL_MS = 5 * 60 * 1000;
 
 const saveSession = (req) => new Promise((resolve, reject) => {
     req.session.save((error) => error ? reject(error) : resolve());
@@ -30,127 +27,6 @@ const isValidAdminCsrfToken = (sessionToken, submittedToken) => {
     const submitted = Buffer.from(submittedToken);
     return expected.length === submitted.length && timingSafeEqual(expected, submitted);
 };
-
-router.post("/wallet/challenge", async (req, res, next) => {
-    const address = normalizeWalletAddress(req.body && req.body.address);
-    const purpose = req.body && req.body.purpose;
-    if (!address || !["login", "link"].includes(purpose)) {
-        return res.status(400).json({ error: "Provide a valid wallet address and action." });
-    }
-    if (purpose === "link" && !req.user) {
-        return res.status(401).json({ error: "Sign in before linking a wallet." });
-    }
-    if (purpose === "link" && !req.user.isActive) {
-        return res.status(403).json({ error: "This account has been disabled." });
-    }
-
-    try {
-        const origin = new URL(process.env.APP_URL || `${req.protocol}://${req.get("host")}`).origin;
-        const issuedAt = new Date();
-        const expiration = new Date(issuedAt.getTime() + WALLET_CHALLENGE_TTL_MS);
-        const nonce = randomBytes(16).toString("hex");
-        const action = purpose === "link" ? "link this wallet to your ChatConnect account" : "sign in to ChatConnect";
-        const message = [
-            `${new URL(origin).host} wants you to sign in with Ethereum:`,
-            address,
-            "",
-            `Sign this one-time message to ${action}.`,
-            "",
-            `URI: ${origin}`,
-            "Version: 1",
-            `Nonce: ${nonce}`,
-            `Issued At: ${issuedAt.toISOString()}`,
-            `Expiration Time: ${expiration.toISOString()}`,
-        ].join("\n");
-
-        req.session.walletChallenge = {
-            address,
-            purpose,
-            userId: purpose === "link" ? String(req.user.id) : null,
-            message,
-            expiresAt: expiration.getTime(),
-        };
-        await saveSession(req);
-        return res.json({ message });
-    } catch (error) {
-        return next(error);
-    }
-});
-
-router.post("/wallet/login", async (req, res, next) => {
-    const challenge = req.session.walletChallenge;
-    const address = normalizeWalletAddress(req.body && req.body.address);
-    const signature = req.body && req.body.signature;
-    req.session.walletChallenge = null;
-
-    try {
-        await saveSession(req);
-        if (
-            !challenge ||
-            challenge.purpose !== "login" ||
-            challenge.expiresAt < Date.now() ||
-            !address ||
-            address !== challenge.address ||
-            !verifyWalletChallenge(challenge.message, signature, address)
-        ) {
-            return res.status(401).json({ error: "Wallet signature is invalid or expired. Please try again." });
-        }
-
-        const user = await sobj.getUserByWalletAddress(address);
-        if (!user) {
-            return res.status(404).json({ error: "This wallet is not linked to an account. Sign in with your phone number and link it first." });
-        }
-        if (!user.isActive) {
-            return res.status(403).json({ error: "This account has been disabled. Contact an administrator." });
-        }
-
-        return req.logIn(user, (error) => {
-            if (error) return next(error);
-            return res.json({ ok: true, redirect: "/" });
-        });
-    } catch (error) {
-        return next(error);
-    }
-});
-
-router.post("/wallet/link", async (req, res, next) => {
-    const challenge = req.session.walletChallenge;
-    const address = normalizeWalletAddress(req.body && req.body.address);
-    const signature = req.body && req.body.signature;
-    req.session.walletChallenge = null;
-
-    try {
-        await saveSession(req);
-        if (
-            !req.user ||
-            !req.user.isActive ||
-            !challenge ||
-            challenge.purpose !== "link" ||
-            challenge.userId !== String(req.user.id) ||
-            challenge.expiresAt < Date.now() ||
-            !address ||
-            address !== challenge.address ||
-            !verifyWalletChallenge(challenge.message, signature, address)
-        ) {
-            const status = req.user && !req.user.isActive ? 403 : 401;
-            const error = status === 403
-                ? "This account has been disabled."
-                : "Wallet signature is invalid or expired. Please try again.";
-            return res.status(status).json({ error });
-        }
-
-        const linkedWallet = await sobj.linkWalletAddress(req.user.id, address);
-        if (!linkedWallet) {
-            return res.status(409).json({ error: "This account already has a different wallet linked." });
-        }
-        return res.json({ ok: true, address: linkedWallet.walletAddress });
-    } catch (error) {
-        if (error.code === "23505") {
-            return res.status(409).json({ error: "This wallet is already linked to another account." });
-        }
-        return next(error);
-    }
-});
 
 const requireFeature = (feature) => async (req, res, next) => {
     try {

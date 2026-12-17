@@ -4,9 +4,7 @@ module.exports = (req,res,next) => {
         if (
             req.path === "/login" ||
             req.path === "/register" ||
-            req.path === "/password" ||
-            req.path === "/wallet/challenge" ||
-            req.path === "/wallet/login"
+            req.path === "/password"
         ) {
             return next();
         } else {

@@ -1,14 +1,29 @@
 {
-  "name": "chatapp",
+  "name": "chatconnect",
   "version": "1.0.0",
-  "description": "",
+  "description": "Real-time chat app with direct messages, private groups and voice/video calls. Node.js, Express, Socket.IO and PostgreSQL.",
+  "keywords": [
+    "chat",
+    "socket.io",
+    "express",
+    "postgresql",
+    "webrtc",
+    "messaging"
+  ],
+  "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kalimishimwe1-lgtm/ChatConnect.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
   "main": "app.js",
   "scripts": {
     "start": "node app.js",
-    "dev": "nodemon app.js"
+    "dev": "nodemon app.js",
+    "check": "find app.js auth controller db routes services socket public/javascripts -name \"*.js\" -print0 | xargs -0 -n1 node --check"
   },
-  "author": "",
-  "license": "ISC",
   "dependencies": {
     "bcrypt": "^5.1.1",
     "body-parser": "^1.20.2",
@@ -16,7 +31,6 @@
     "connect-pg-simple": "^10.0.0",
     "dotenv": "^16.3.1",
     "ejs": "^3.1.9",
-    "ethers": "^6.15.0",
     "express": "^4.18.2",
     "express-session": "^1.17.3",
     "multer": "^2.5.0",
@@ -25,5 +39,8 @@
     "pg": "^8.23.1",
     "socket.io": "^4.7.2",
     "socket.io-client": "^4.7.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
   }
 }

@@ -12,9 +12,18 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
 </head>
-<body>
+<body class="<%= user.role === 'admin' ? 'admin-user' : 'standard-user' %>">
     <div class="wa-bg"></div>
     <div id="frame">
+        <% if (user.role !== 'admin') { %>
+        <nav id="utility-rail" aria-label="Primary navigation">
+            <button type="button" class="rail-btn active" title="Chats" aria-label="Chats"><i class="fa fa-comments" aria-hidden="true"></i></button>
+            <button type="button" class="rail-btn" title="Contacts" aria-label="Contacts"><i class="fa fa-address-book-o" aria-hidden="true"></i></button>
+            <button type="button" class="rail-btn" title="Calls" aria-label="Calls"><i class="fa fa-phone" aria-hidden="true"></i></button>
+            <button type="button" class="rail-btn" title="Groups" aria-label="Groups"><i class="fa fa-users" aria-hidden="true"></i></button>
+            <button type="button" class="rail-btn rail-bottom" title="Settings" aria-label="Settings"><i class="fa fa-cog" aria-hidden="true"></i></button>
+        </nav>
+        <% } %>
         <div id="sidepanel">
             <div id="profile">
                 <div class="wrap">
@@ -44,14 +53,6 @@
                             <input id="profilePicture" name="profilePicture" type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden />
                             <p id="profile-picture-message" role="status" aria-live="polite"></p>
                         </form>
-                        <div class="wallet-link-settings">
-                            <% if (user.walletAddress) { %>
-                                <p>Wallet linked: <code id="wallet-linked-address"><%= user.walletAddress %></code></p>
-                            <% } else { %>
-                                <button id="wallet-link-button" type="button" class="wallet-link-button">Link wallet for sign-in</button>
-                                <p id="wallet-auth-message" role="status" aria-live="polite">Approve a one-time message in your wallet. No transaction is sent.</p>
-                            <% } %>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -193,6 +194,35 @@
                 <input type="file" accept="image/*" id="fileInput" style="display: none;" onchange="selectFile(event)">
 				<button class="submit" type="button" title="Send"><i class="fa fa-paper-plane" aria-hidden="true"></i></button>
 				</div>
+				<% if (user.role !== 'admin') { %>
+				<aside class="chat-details" aria-label="Chat details">
+				    <div class="chat-details-header">
+				        <span>Contact details</span>
+				        <button type="button" class="icon-btn" id="close-chat-details" title="Close" aria-label="Close details">
+				            <i class="fa fa-times" aria-hidden="true"></i>
+				        </button>
+				    </div>
+				    <div class="chat-details-profile">
+				        <img id="details-avatar" src="<%= user.img %>" alt="" />
+				        <h2 id="details-name">Select a chat</h2>
+				        <p id="details-presence">Choose a conversation</p>
+				    </div>
+				    <dl class="chat-details-list">
+				        <div>
+				            <dt><i class="fa fa-id-card-o" aria-hidden="true"></i> Contact</dt>
+				            <dd id="details-contact">-</dd>
+				        </div>
+				        <div>
+				            <dt><i class="fa fa-circle-o" aria-hidden="true"></i> Status</dt>
+				            <dd id="details-status">-</dd>
+				        </div>
+				    </dl>
+				    <div class="chat-details-notes">
+				        <h3>Notes</h3>
+				        <textarea id="chat-note" placeholder="Write a note..." aria-label="Chat note"></textarea>
+				    </div>
+				</aside>
+				<% } %>
 			</div>
             <% } %>
         </div>
@@ -200,7 +230,6 @@
 
     <script src="/socket.io/socket.io.js"></script>
     <script src="/javascripts/scripts.js"></script>
-    <script src="/javascripts/wallet-auth.js"></script>
     <script src="/javascripts/socket-client.js"></script>
 </body>
 </html>

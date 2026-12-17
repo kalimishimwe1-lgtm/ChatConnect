@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: chatconnect
+          POSTGRES_USER: chatconnect
+          POSTGRES_PASSWORD: chatconnect
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U chatconnect"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://chatconnect:chatconnect@localhost:5432/chatconnect
+      SECRET: ci-only-secret
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - name: Smoke test (server boots, /health responds)
+        run: |
+          node app.js &
+          for i in $(seq 1 20); do curl -fs localhost:3000/health && exit 0; sleep 1; done
+          exit 1

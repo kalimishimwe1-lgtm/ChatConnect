@@ -26,7 +26,6 @@ const initializeDatabase = async () => {
             about TEXT NOT NULL DEFAULT '',
             status TEXT NOT NULL DEFAULT 'offline',
             preview TEXT,
-            wallet_address TEXT,
             password TEXT NOT NULL
         )
     `);
@@ -34,15 +33,6 @@ const initializeDatabase = async () => {
     await pool.query(`
         ALTER TABLE users
         ADD COLUMN IF NOT EXISTS about TEXT NOT NULL DEFAULT ''
-    `);
-    await pool.query(`
-        ALTER TABLE users
-        ADD COLUMN IF NOT EXISTS wallet_address TEXT
-    `);
-    await pool.query(`
-        CREATE UNIQUE INDEX IF NOT EXISTS users_wallet_address_unique
-        ON users (wallet_address)
-        WHERE wallet_address IS NOT NULL
     `);
 
     await pool.query(`

@@ -208,27 +208,6 @@ body {
     margin-top: 6px;
 }
 
-.wallet-link-settings {
-    margin-top: 12px;
-    color: var(--wa-muted);
-    font-size: 12px;
-    overflow-wrap: anywhere;
-}
-
-.wallet-link-button {
-    border: 0;
-    border-radius: 6px;
-    background: var(--wa-teal);
-    color: #fff;
-    cursor: pointer;
-    padding: 8px 10px;
-}
-
-.wallet-link-button:disabled {
-    cursor: wait;
-    opacity: 0.7;
-}
-
 #frame #sidepanel #search {
     padding: 8px 12px;
     background: #fff;
@@ -820,7 +799,280 @@ body {
     background: var(--wa-teal-dark);
 }
 
+.standard-user {
+    background: #f1f5f9;
+}
+
+.standard-user.wa-bg,
+.standard-user .wa-bg {
+    height: 96px;
+    background: #0f172a;
+}
+
+.standard-user #frame {
+    width: calc(100% - 24px);
+    height: calc(100vh - 24px);
+    margin: 12px;
+    max-width: 1720px;
+    border: 1px solid #dde3ea;
+    border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+}
+
+.standard-user #utility-rail {
+    width: 58px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 8px;
+    background: #fff;
+    border-right: 1px solid #edf0f3;
+}
+
+.standard-user #utility-rail .rail-btn {
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: #7b8794;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.standard-user #utility-rail .rail-btn:hover,
+.standard-user #utility-rail .rail-btn.active {
+    background: #edf5ff;
+    color: #2563eb;
+}
+
+.standard-user #utility-rail .rail-bottom {
+    margin-top: auto;
+}
+
+.standard-user #frame #sidepanel {
+    width: 310px;
+    min-width: 310px;
+    max-width: 310px;
+    border-right: 1px solid #edf0f3;
+}
+
+.standard-user #frame #sidepanel #profile {
+    height: 78px;
+    padding: 16px;
+    background: #fff;
+    border-bottom: 1px solid #edf0f3;
+}
+
+.standard-user #frame #sidepanel #profile .wrap img {
+    width: 44px;
+    height: 44px;
+    border-width: 2px;
+}
+
+.standard-user #frame #sidepanel #search {
+    padding: 12px 14px;
+}
+
+.standard-user #frame #sidepanel #search input {
+    background: #f3f5f7;
+    border: 1px solid #edf0f3;
+    border-radius: 8px;
+}
+
+.standard-user #frame #sidepanel #contacts ul li.contact {
+    border: 0;
+    margin: 2px 8px;
+    border-radius: 8px;
+    padding: 9px 8px;
+}
+
+.standard-user #frame #sidepanel #contacts ul li.contact.active,
+.standard-user #frame #sidepanel #contacts ul li.contact:hover {
+    background: #edf5ff;
+}
+
+.standard-user #frame #sidepanel #bottom-bar {
+    background: #fff;
+}
+
+.standard-user #frame .content {
+    background: #f8fafc;
+    background-image: none;
+}
+
+.standard-user #frame .content .contact-profile {
+    height: 78px;
+    background: #fff;
+    padding: 0 18px;
+    border-bottom: 1px solid #edf0f3;
+}
+
+.standard-user #frame .content .contact-profile img {
+    width: 44px;
+    height: 44px;
+}
+
+.standard-user #frame .content .messages {
+    padding: 22px 4% 18px;
+}
+
+.standard-user #frame .content .messages ul li p,
+.standard-user #frame .content .messages ul li .bubble {
+    max-width: 520px;
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    padding: 10px 12px 8px;
+}
+
+.standard-user #frame .content .messages ul li.incoming p,
+.standard-user #frame .content .messages ul li.incoming .bubble {
+    border-top-left-radius: 12px;
+    border-left: 3px solid #e2e8f0;
+}
+
+.standard-user #frame .content .messages ul li.outgoing p,
+.standard-user #frame .content .messages ul li.outgoing .bubble {
+    background: #2563eb;
+    color: #fff;
+    border-top-right-radius: 12px;
+}
+
+.standard-user #frame .content .messages ul li.outgoing .time,
+.standard-user #frame .content .messages ul li.outgoing .ticks {
+    color: #dbeafe;
+}
+
+.standard-user #frame .content .message-input {
+    background: #fff;
+    border-top: 1px solid #edf0f3;
+}
+
+.standard-user #frame .content .message-input .wrap input {
+    background: #f3f5f7;
+    border: 1px solid #edf0f3;
+}
+
+.standard-user #frame .content .message-input .wrap button.submit {
+    background: #2563eb;
+}
+
+.standard-user .chat-details {
+    width: 300px;
+    flex-shrink: 0;
+    background: #fff;
+    border-left: 1px solid #edf0f3;
+    overflow-y: auto;
+}
+
+.chat-details-header {
+    height: 78px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    border-bottom: 1px solid #edf0f3;
+    font-weight: 700;
+}
+
+.chat-details-profile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 18px;
+    border-bottom: 1px solid #edf0f3;
+    text-align: center;
+}
+
+.chat-details-profile img {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 12px;
+}
+
+.chat-details-profile h2 {
+    font-size: 17px;
+    margin: 0 0 4px;
+}
+
+.chat-details-profile p {
+    color: var(--wa-muted);
+    font-size: 13px;
+}
+
+.chat-details-list {
+    margin: 0;
+    padding: 10px 16px;
+    border-bottom: 1px solid #edf0f3;
+}
+
+.chat-details-list div {
+    padding: 10px 0;
+}
+
+.chat-details-list dt {
+    color: #7b8794;
+    font-size: 12px;
+    margin-bottom: 4px;
+}
+
+.chat-details-list dd {
+    margin: 0;
+    font-size: 13px;
+}
+
+.chat-details-notes {
+    padding: 16px;
+}
+
+.chat-details-notes h3 {
+    font-size: 13px;
+    margin: 0 0 8px;
+}
+
+.chat-details-notes textarea {
+    width: 100%;
+    min-height: 92px;
+    resize: vertical;
+    border: 1px solid #edf0f3;
+    border-radius: 8px;
+    background: #f8fafc;
+    padding: 10px;
+    font-family: inherit;
+}
+
 @media screen and (max-width: 735px) {
+    .standard-user #frame {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+    }
+
+    .standard-user #utility-rail,
+    .standard-user .chat-details {
+        display: none;
+    }
+
+    .standard-user #frame #sidepanel {
+        width: 100%;
+        min-width: 0;
+        max-width: none;
+    }
+
+    .standard-user #frame.chat-open #sidepanel {
+        display: none;
+    }
+
+    .standard-user #frame.chat-open .content {
+        display: flex;
+    }
+
     .wa-bg {
         display: none;
     }

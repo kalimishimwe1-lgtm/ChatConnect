@@ -12,7 +12,6 @@ const userFields = `
     preview,
     role,
     is_active AS "isActive",
-    wallet_address AS "walletAddress",
     password AS "Password"
 `;
 
@@ -21,28 +20,6 @@ class Server {
         const result = await pool.query(
             `SELECT ${userFields} FROM users WHERE contact_no = $1`,
             [contactNo]
-        );
-        return result.rows[0] || null;
-    };
-
-    getUserByWalletAddress = async (walletAddress) => {
-        const result = await pool.query(
-            `SELECT ${userFields}
-             FROM users
-             WHERE wallet_address = $1`,
-            [walletAddress.toLowerCase()]
-        );
-        return result.rows[0] || null;
-    };
-
-    linkWalletAddress = async (userId, walletAddress) => {
-        const result = await pool.query(
-            `UPDATE users
-             SET wallet_address = $2
-             WHERE id = $1
-               AND (wallet_address IS NULL OR wallet_address = $2)
-             RETURNING wallet_address AS "walletAddress"`,
-            [userId, walletAddress.toLowerCase()]
         );
         return result.rows[0] || null;
     };

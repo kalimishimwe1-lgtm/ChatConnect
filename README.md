@@ -1,85 +1,112 @@
-# Chat Connect
+# ChatConnect
 
-## Test Usage
-To explore and test Chat Connect, you can visit the following link:
+A self-hostable, real-time chat app built with **Node.js, Express, Socket.IO and PostgreSQL**. It supports direct messages, private groups and voice and video calls. It also has an admin panel for switching features on and off.
 
-👉 Explore the live chat: [Chat Connect Demo](https://chat-connect-ps95.onrender.com/)
+[**Live demo**](https://chat-connect-ps95.onrender.com/) · [Report a bug](../../issues/new?template=bug_report.md) · [Request a feature](../../issues/new?template=feature_request.md) · [Contributing](CONTRIBUTING.md)
 
-## Setting Up `.env` File for Chat-Connect Application
+## Features
 
-Follow these steps to set up the `.env` file for the Chat-Connect application:
+| Area | What you get |
+| --- | --- |
+| Messaging | Real-time direct text and image messages, typing indicators, search |
+| Receipts | One check = sent, two grey = delivered, blue = read (stored per message) |
+| Groups | Private groups, member-only access, group history in PostgreSQL |
+| Calls | Audio and video calls over WebRTC (STUN built in, optional TURN) |
+| Voice notes | Record and send voice messages |
+| Profiles | Name, about text, presence status, profile pictures (JPEG/PNG/GIF/WebP, max 2 MB) |
+| Admin panel | Enable or disable features globally, and disable individual users |
+| Ops | `/health` endpoint, Docker image, Docker Compose, Render blueprint |
 
-1. **Create the `.env` File**: If you haven't already, copy `.env.example` to `.env` in the root directory of your Chat-Connect application.
+## Quick start (Docker)
 
-2. **Define Environment Variables**:
+You need [Docker](https://docs.docker.com/get-docker/) with Compose.
 
-The example file is configured for local Docker Compose. Set these values in `.env`:
-
-```plaintext
-DATABASE_URL="postgresql://chatconnect:chatconnect@postgres:5432/chatconnect"
-SECRET="a-long-random-secret"
+```bash
+git clone https://github.com/kalimishimwe1-lgtm/ChatConnect.git
+cd ChatConnect
+cp .env.example .env        # then set SECRET to a long random value
+docker compose up --build
 ```
 
-For a hosted database, create a PostgreSQL database with your provider and set `DATABASE_URL` to its connection string. Neon’s Free plan is one option for small projects; it has usage limits and may scale to zero. Keep connection strings and `SECRET` private, and do not commit `.env`.
----
+Open <http://localhost:3000>, click **Register**, and create two accounts in two browsers to try it out.
 
-## Quick Start Guide
+Stop with `docker compose down`. Add `-v` to also delete the database volume.
 
-To execute the code from the GitHub repository, follow these steps:
+## Run without Docker
 
-1. **Clone Repository**:
-   ```bash
-   git clone https://github.com/kalimishimwe1-lgtm/ChatConnect.git
-   ```
+You need Node.js 20+ and a PostgreSQL database.
 
-2. **Navigate to Directory**:
-   ```bash
-   cd ChatConnect
-   ```
+```bash
+npm install
+cp .env.example .env        # point DATABASE_URL at your database, set SECRET
+npm run dev                 # auto-reload, or `npm start`
+```
 
-3. **Run Docker Compose**:
+Tables are created automatically on first start. There is no separate migration step.
 
-   ```bash
-   docker compose up
-   ```
+## Configuration
 
-   If you want to run it in detached mode, use:
-   ```bash
-   docker compose up -d
-   ```
+All settings are environment variables (see [`.env.example`](.env.example)).
 
-4. **Stop Docker Compose**:
+| Variable | Required | Description |
+| --- | --- | --- |
+| `DATABASE_URL` | yes | PostgreSQL connection string |
+| `SECRET` | yes | Secret for signing session cookies. Use 48+ random bytes. |
+| `PORT` | no | HTTP port (default `3000`) |
+| `ADMIN_CONTACT_NOS` | no | Comma-separated phone numbers promoted to admin at startup |
+| `TURN_URLS` | no | Comma-separated TURN URLs, for calls across strict NATs |
+| `TURN_SHARED_SECRET` | no | coturn `static-auth-secret`; short-lived credentials are generated per user |
 
-   ```bash
-   docker compose down
-   ```
+### Making yourself an admin
 
-5. **Access Application**:
+1. Register an account.
+2. Set `ADMIN_CONTACT_NOS` to that account's phone number and restart.
+3. The account now sees the admin controls. Feature toggles and user access changes are stored in the database.
 
-   Open your web browser and go to `http://localhost:3000`.
+## Deploying
 
-That's it! You're ready to use the application. If you encounter any issues, feel free to ask for help.
+- **Render**: `render.yaml` is a ready blueprint. Create a PostgreSQL database (for example on [Neon](https://neon.tech)), then set `DATABASE_URL`. `SECRET` is generated for you.
+- **Anything that runs Docker**: build the `Dockerfile`, set the environment variables, expose port 3000 and use `/health` for health checks.
+- Use **HTTPS** in production. Session cookies are marked `secure` when `NODE_ENV=production`.
+- **Run a single instance.** Real-time delivery uses in-process Socket.IO. To scale out, add a shared Socket.IO adapter (for example Redis) first.
+- For calls to work reliably on mobile and corporate networks, run a TURN server such as [coturn](https://github.com/coturn/coturn) and set `TURN_URLS` and `TURN_SHARED_SECRET`.
 
---- 
+## Project structure
 
-## Database
+```
+app.js                 Express + session + Socket.IO bootstrap
+auth/                  Passport (phone + password), route guards
+controller/            Registration logic
+db/database.js         Pool and auto-created schema
+routes/index.js        HTTP routes (pages, profile, groups, admin, ICE servers)
+services/              Data access (Server.js), feature flags, uploads
+socket/                Socket.IO handlers: messaging, presence, calls
+views/                 EJS templates (login, registration, chat)
+public/                Browser JS and CSS
+docs/                  Architecture notes and diagram
+```
 
-The app uses PostgreSQL for users, chat messages, and Express sessions. On startup it creates the `users` and `chat_messages` tables; the PostgreSQL session store creates its table automatically. Database queries use parameters to avoid SQL injection.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the pieces fit together.
 
-For local development, `docker-compose up --build` starts the app and PostgreSQL. The PostgreSQL volume preserves local data across container restarts. New accounts can be created from the registration page.
+## Security notes
 
-For Render, set `DATABASE_URL` to the external PostgreSQL provider’s pooled connection string (for Neon, copy it from the Neon dashboard) and `SECRET` to a strong random value. Chat delivery uses in-process Socket.IO connections, so deploy a single application instance; multiple instances require a shared Socket.IO adapter.
+- Passwords are hashed with bcrypt; sessions are stored in PostgreSQL.
+- Database queries are parameterised.
+- Uploads are size-limited and checked by file signature, not just by extension.
+- Never commit `.env`. See [SECURITY.md](SECURITY.md) to report a vulnerability.
 
-This migration does not copy existing MongoDB records. Create accounts again in the PostgreSQL-backed app or migrate data separately if a MongoDB database contains records you need.
+## Known limitations
 
-## Profile pictures
+- Messages are stored in plain text in PostgreSQL. There is no end-to-end encryption.
+- No automated test suite yet. Contributions are welcome (see below).
+- Moving from an older MongoDB-based version does not copy data. Users have to register again.
 
-Users can optionally upload a JPEG, PNG, GIF, or WebP profile picture while registering, or change it from the profile panel while signed in. Uploads are limited to 2 MB and stored in PostgreSQL, so they persist across deployments that retain the database. Updated pictures are reflected in contact lists and existing direct-message history for connected users.
+## Contributing
 
-## Private groups and message receipts
+Contributions of every size are welcome: bug reports, docs, tests, features. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md) first.
 
-Create a private group from the group list and select at least one other registered user. Group messages and membership are stored in PostgreSQL; only active members can load or send messages. Direct messages show one check while sent, two gray checks when delivered to a connected device, and blue checks after the recipient opens the conversation. These receipt timestamps are stored with each message and added automatically when the app initializes an existing database.
+## License
 
-## Wallet sign-in
+[ISC](LICENSE)
 
-Users can link a browser wallet to an existing phone/password account and later sign in by signing a short-lived, one-time message. The server verifies the signature and stores only the normalized public wallet address; it never receives a private key or sends a transaction. Wallet sign-in does not yet anchor message hashes on-chain. That requires a deployed contract and separate client-side transaction integration. Never share or store wallet seed phrases or private keys in the app.
+Includes [Bootstrap](https://getbootstrap.com/) and [SB Admin](https://startbootstrap.com/template/sb-admin) styles, both MIT licensed.

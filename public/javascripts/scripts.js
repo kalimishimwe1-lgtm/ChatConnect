@@ -53,6 +53,10 @@ $("#back-to-chats").on("click", function () {
     toggleSelectChatMessage(true);
 });
 
+$("#close-chat-details").on("click", function () {
+    $(".chat-details").hide();
+});
+
 function showUserInMainPanel(user) {
     toggleSelectChatMessage(false);
     if (user) {
@@ -66,6 +70,11 @@ function showUserInMainPanel(user) {
         $(".contact-profile p .name").text(user.name).removeClass("mt-2");
         $(".contact-profile p .chat-phone").text(user.contactNo);
         updatePresenceLabel(user.contactNo);
+        $("#details-avatar").attr("src", window.profilePicturesByContact[user.contactNo] || user.img);
+        $("#details-name").text(user.name);
+        $("#details-contact").text(user.contactNo);
+        $("#details-status").text(user.status || "offline");
+        $("#details-presence").text(user.status === "online" ? "Online" : "Offline");
         $(".messages ul").empty();
         if (typeof loadChats === "function") {
             loadChats();
@@ -91,6 +100,11 @@ function showGroupInMainPanel(groupId, groupName) {
     $(".contact-profile p .name").text(groupName || "Private group").removeClass("mt-2");
     $(".contact-profile p .chat-phone").text("");
     $(".chat-presence").text("Private group");
+    $("#details-avatar").attr("src", "/images/default-profile.svg");
+    $("#details-name").text(groupName || "Private group");
+    $("#details-contact").text("-");
+    $("#details-status").text("Private group");
+    $("#details-presence").text("Group conversation");
     $(".messages ul").empty();
     $("#typing-indicator").attr("hidden", true);
     if (typeof loadChats === "function") {
