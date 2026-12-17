@@ -57,6 +57,62 @@ $("#close-chat-details").on("click", function () {
     $(".chat-details").hide();
 });
 
+function setRailActive(button) {
+    $("#utility-rail .rail-btn").removeClass("active");
+    $(button).addClass("active");
+}
+
+$("#rail-chats").on("click", function () {
+    setRailActive(this);
+    toggleSelectChatMessage(true);
+    $("#chat-search").trigger("focus");
+});
+
+$("#rail-contacts").on("click", function () {
+    setRailActive(this);
+    $("#chat-search").trigger("focus");
+    $("#contacts").scrollTop(0);
+});
+
+$("#rail-calls").on("click", function () {
+    setRailActive(this);
+    window.alert("Calls are available once a call control is opened for a selected chat.");
+});
+
+$("#rail-groups").on("click", function () {
+    setRailActive(this);
+    openGroupChat();
+});
+
+$("#rail-settings").on("click", function () {
+    setRailActive(this);
+    $("#profile").toggleClass("expanded");
+});
+
+$("#chat-more").on("click", function () {
+    $(".chat-details").toggle();
+});
+
+$("#search-in-chat").on("click", function () {
+    $("#in-chat-search").show();
+    $("#in-chat-search-input").trigger("focus");
+});
+
+function closeInChatSearch() {
+    $("#in-chat-search").hide();
+    $("#in-chat-search-input").val("");
+    $(".messages li").show();
+}
+
+$("#in-chat-search-close").on("click", closeInChatSearch);
+
+$("#in-chat-search-input").on("input", function () {
+    const query = $(this).val().toLowerCase().trim();
+    $(".messages li").each(function () {
+        $(this).toggle(!query || $(this).text().toLowerCase().includes(query));
+    });
+});
+
 function showUserInMainPanel(user) {
     toggleSelectChatMessage(false);
     if (user) {

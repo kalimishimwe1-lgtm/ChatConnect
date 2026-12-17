@@ -17,11 +17,11 @@
     <div id="frame">
         <% if (user.role !== 'admin') { %>
         <nav id="utility-rail" aria-label="Primary navigation">
-            <button type="button" class="rail-btn active" title="Chats" aria-label="Chats"><i class="fa fa-comments" aria-hidden="true"></i></button>
-            <button type="button" class="rail-btn" title="Contacts" aria-label="Contacts"><i class="fa fa-address-book-o" aria-hidden="true"></i></button>
-            <button type="button" class="rail-btn" title="Calls" aria-label="Calls"><i class="fa fa-phone" aria-hidden="true"></i></button>
-            <button type="button" class="rail-btn" title="Groups" aria-label="Groups"><i class="fa fa-users" aria-hidden="true"></i></button>
-            <button type="button" class="rail-btn rail-bottom" title="Settings" aria-label="Settings"><i class="fa fa-cog" aria-hidden="true"></i></button>
+            <button type="button" class="rail-btn active" id="rail-chats" title="Chats" aria-label="Chats"><i class="fa fa-comments" aria-hidden="true"></i></button>
+            <button type="button" class="rail-btn" id="rail-contacts" title="Contacts" aria-label="Contacts"><i class="fa fa-address-book-o" aria-hidden="true"></i></button>
+            <button type="button" class="rail-btn" id="rail-calls" title="Calls" aria-label="Calls"><i class="fa fa-phone" aria-hidden="true"></i></button>
+            <button type="button" class="rail-btn" id="rail-groups" title="Groups" aria-label="Groups"><i class="fa fa-users" aria-hidden="true"></i></button>
+            <button type="button" class="rail-btn rail-bottom" id="rail-settings" title="Settings" aria-label="Settings"><i class="fa fa-cog" aria-hidden="true"></i></button>
         </nav>
         <% } %>
         <div id="sidepanel">
@@ -175,9 +175,14 @@
 				</p>
 				<div class="social-media">
                     <button type="button" class="icon-btn" title="Search in chat" id="search-in-chat"><i class="fa fa-search" aria-hidden="true"></i></button>
-					<button type="button" class="icon-btn" title="More"><i class="fa fa-ellipsis-v" aria-hidden="true"></i></button>
+					<button type="button" class="icon-btn" id="chat-more" title="More"><i class="fa fa-ellipsis-v" aria-hidden="true"></i></button>
 				</div>
 			</div>
+            <div id="in-chat-search" hidden>
+                <i class="fa fa-search" aria-hidden="true"></i>
+                <input type="search" id="in-chat-search-input" placeholder="Search in this chat" autocomplete="off" />
+                <button type="button" id="in-chat-search-close" aria-label="Close chat search"><i class="fa fa-times" aria-hidden="true"></i></button>
+            </div>
 			<div class="messages">
 				<ul></ul>
                 <div id="typing-indicator" hidden>
