@@ -194,38 +194,38 @@
                 <input type="file" accept="image/*" id="fileInput" style="display: none;" onchange="selectFile(event)">
 				<button class="submit" type="button" title="Send"><i class="fa fa-paper-plane" aria-hidden="true"></i></button>
 				</div>
-				<% if (user.role !== 'admin') { %>
-				<aside class="chat-details" aria-label="Chat details">
-				    <div class="chat-details-header">
-				        <span>Contact details</span>
-				        <button type="button" class="icon-btn" id="close-chat-details" title="Close" aria-label="Close details">
-				            <i class="fa fa-times" aria-hidden="true"></i>
-				        </button>
-				    </div>
-				    <div class="chat-details-profile">
-				        <img id="details-avatar" src="<%= user.img %>" alt="" />
-				        <h2 id="details-name">Select a chat</h2>
-				        <p id="details-presence">Choose a conversation</p>
-				    </div>
-				    <dl class="chat-details-list">
-				        <div>
-				            <dt><i class="fa fa-id-card-o" aria-hidden="true"></i> Contact</dt>
-				            <dd id="details-contact">-</dd>
-				        </div>
-				        <div>
-				            <dt><i class="fa fa-circle-o" aria-hidden="true"></i> Status</dt>
-				            <dd id="details-status">-</dd>
-				        </div>
-				    </dl>
-				    <div class="chat-details-notes">
-				        <h3>Notes</h3>
-				        <textarea id="chat-note" placeholder="Write a note..." aria-label="Chat note"></textarea>
-				    </div>
-				</aside>
-				<% } %>
 			</div>
             <% } %>
         </div>
+        <% if (user.role !== 'admin') { %>
+        <aside class="chat-details" aria-label="Chat details">
+            <div class="chat-details-header">
+                <span>Contact details</span>
+                <button type="button" class="icon-btn" id="close-chat-details" title="Close" aria-label="Close details">
+                    <i class="fa fa-times" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="chat-details-profile">
+                <img id="details-avatar" src="<%= user.img %>" alt="" />
+                <h2 id="details-name">Select a chat</h2>
+                <p id="details-presence">Choose a conversation</p>
+            </div>
+            <dl class="chat-details-list">
+                <div>
+                    <dt><i class="fa fa-id-card-o" aria-hidden="true"></i> Contact</dt>
+                    <dd id="details-contact">-</dd>
+                </div>
+                <div>
+                    <dt><i class="fa fa-circle-o" aria-hidden="true"></i> Status</dt>
+                    <dd id="details-status">-</dd>
+                </div>
+            </dl>
+            <div class="chat-details-notes">
+                <h3>Notes</h3>
+                <textarea id="chat-note" placeholder="Write a note..." aria-label="Chat note"></textarea>
+            </div>
+        </aside>
+        <% } %>
     </div>
 
     <script src="/socket.io/socket.io.js"></script>
