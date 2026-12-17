@@ -89,29 +89,6 @@ $("#rail-settings").on("click", function () {
     $("#profile").toggleClass("expanded");
 });
 
-$("#chat-more").on("click", function () {
-    $(".chat-details").toggle();
-});
-
-$("#search-in-chat").on("click", function () {
-    $("#in-chat-search").show();
-    $("#in-chat-search-input").trigger("focus");
-});
-
-function closeInChatSearch() {
-    $("#in-chat-search").hide();
-    $("#in-chat-search-input").val("");
-    $(".messages li").show();
-}
-
-$("#in-chat-search-close").on("click", closeInChatSearch);
-
-$("#in-chat-search-input").on("input", function () {
-    const query = $(this).val().toLowerCase().trim();
-    $(".messages li").each(function () {
-        $(this).toggle(!query || $(this).text().toLowerCase().includes(query));
-    });
-});
 
 function showUserInMainPanel(user) {
     toggleSelectChatMessage(false);
